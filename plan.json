@@ -1,0 +1,279 @@
+{
+  "package": "minigit",
+  "entry": "minigit.main",
+  "decisions": [
+    "커밋 hash 는 1부터 증가하는 정수를 6자리 16진수 0채움 소문자 문자열로 만든다(예: 000001, 00000a). 세션 카운터로 유일성 보장.",
+    "timestamp 는 커밋 생성 순서대로 기준시각 2024-01-15 09:00:00 에서 커밋마다 60초씩 더한 값을 'YYYY-MM-DD HH:MM:SS' 형식 문자열로 고정한다(첫 커밋 09:00:00, 둘째 09:01:00).",
+    "명령어 키워드(INIT/BRANCH 등)는 대소문자 무시하여 upper() 비교. 인자 파싱은 따옴표(\") 안 공백 유지.",
+    "LOG 위상 정렬 출력은 hash 오름차순으로 in-degree 0 후보 중 가장 작은 것을 먼저 선택하는 Kahn 알고리즘으로 결정적으로 출력한다.",
+    "PATH 는 무방향 BFS, 최단 경로가 여러 개면 경로 문자열 사전순 최소 선택. 없으면 'No path'.",
+    "SEARCH 키워드는 lower() 정규화하여 keyword 역색인 조회. 결과 커밋은 hash 오름차순 출력.",
+    "정렬은 직접 구현한 안정 병합정렬(merge sort)로 date/author 정렬 수행.",
+    "에러 메시지: 'Invalid args', 'Unknown branch: <name>', 'Unknown commit: <hash>' 형식 고정.",
+    "패키지 내부 import 는 전부 상대 import(from .models import X) 로 한다."
+  ],
+  "forbidden": [
+    {
+      "pattern": "\\bsorted\\(",
+      "why": "정렬 관련 표준 API 전부 금지: sorted() 등"
+    },
+    {
+      "pattern": "\\.sort\\(",
+      "why": "정렬 관련 표준 API 전부 금지: list.sort() 등"
+    }
+  ],
+  "modules": [
+    {
+      "path": "models.py",
+      "purpose": "커밋 노드와 공용 예외를 정의한다.",
+      "covers": [
+        "기능4-2 커밋 노드 필드",
+        "기능1 에러 표준화"
+      ],
+      "imports_from": [],
+      "api": [
+        "class Commit: def __init__(self, hash: str, message: str, author: str, timestamp: str, parents: list[str]) -> None",
+        "class MiniGitError(Exception): def __init__(self, message: str) -> None",
+        "class UnknownBranch(MiniGitError): def __init__(self, name: str) -> None",
+        "class UnknownCommit(MiniGitError): def __init__(self, hash: str) -> None",
+        "class InvalidArgs(MiniGitError): def __init__(self, message: str = 'Invalid args') -> None"
+      ]
+    },
+    {
+      "path": "sorting.py",
+      "purpose": "비교 함수를 받아 안정 병합정렬을 수행하는 정렬 알고리즘을 제공한다.",
+      "covers": [
+        "기능4 정렬 직접 구현"
+      ],
+      "imports_from": [],
+      "api": [
+        "def merge_sort(items: list, key: 'callable') -> list",
+        "def sort_commits_by_date(commits: list['Commit']) -> list['Commit']",
+        "def sort_commits_by_author(commits: list['Commit']) -> list['Commit']"
+      ]
+    },
+    {
+      "path": "graph.py",
+      "purpose": "커밋 DAG 위상정렬/최단경로/조상탐색 알고리즘을 제공한다.",
+      "covers": [
+        "기능5 LOG/PATH/ANCESTORS",
+        "커밋 그래프 DAG"
+      ],
+      "imports_from": [
+        "models.py"
+      ],
+      "api": [
+        "def topo_order(commits: dict[str, 'Commit']) -> list[str]",
+        "def shortest_path(commits: dict[str, 'Commit'], src: str, dst: str) -> list[str] | None",
+        "def ancestors(commits: dict[str, 'Commit'], start: str) -> list[str]"
+      ]
+    },
+    {
+      "path": "index.py",
+      "purpose": "keyword/author 역색인을 관리하고 조회를 제공한다.",
+      "covers": [
+        "기능3 역색인",
+        "SEARCH"
+      ],
+      "imports_from": [
+        "models.py"
+      ],
+      "api": [
+        "class InvertedIndex: def __init__(self) -> None",
+        "class InvertedIndex: def add(self, commit: 'Commit') -> None",
+        "class InvertedIndex: def by_keyword(self, keyword: str) -> list[str]",
+        "class InvertedIndex: def by_author(self, author: str) -> list[str]",
+        "def tokenize(message: str) -> list[str]"
+      ]
+    },
+    {
+      "path": "repo.py",
+      "purpose": "저장소 상태(커밋맵/브랜치/HEAD/사용자/역색인)를 보관하고 모든 명령 동작을 수행한다.",
+      "covers": [
+        "기능5 INIT/BRANCH/SWITCH/COMMIT/LOG/PATH/ANCESTORS/SEARCH"
+      ],
+      "imports_from": [
+        "models.py",
+        "graph.py",
+        "index.py",
+        "sorting.py"
+      ],
+      "api": [
+        "class Repository: def __init__(self) -> None",
+        "class Repository: def init(self, author: str) -> str",
+        "class Repository: def branch(self, name: str) -> str",
+        "class Repository: def switch(self, name: str) -> str",
+        "class Repository: def commit(self, message: str) -> 'Commit'",
+        "class Repository: def merge(self, name: str) -> 'Commit'",
+        "class Repository: def log(self, sort_by: str | None = None) -> list['Commit']",
+        "class Repository: def path(self, src: str, dst: str) -> list[str] | None",
+        "class Repository: def ancestors(self, hash: str) -> list['Commit']",
+        "class Repository: def search_keyword(self, keyword: str) -> list['Commit']",
+        "class Repository: def search_author(self, author: str) -> list['Commit']",
+        "class Repository: def current_branch_of(self, hash: str) -> str | None"
+      ]
+    },
+    {
+      "path": "commands.py",
+      "purpose": "한 줄 입력을 토큰으로 파싱하고 Repository 를 호출해 출력 문자열을 만든다.",
+      "covers": [
+        "기능1 CLI 공통 규칙",
+        "기능4-4 REPL 파싱"
+      ],
+      "imports_from": [
+        "models.py",
+        "repo.py"
+      ],
+      "api": [
+        "def tokenize_line(line: str) -> list[str]",
+        "def dispatch(repo: 'Repository', line: str) -> str",
+        "def format_commit(commit: 'Commit', branch: str | None = None) -> str"
+      ]
+    },
+    {
+      "path": "main.py",
+      "purpose": "mini-git REPL 을 실행하고 exit/quit 로 종료한다.",
+      "covers": [
+        "기능4-4 REPL",
+        "기능5-5 엔트리 포인트"
+      ],
+      "imports_from": [
+        "repo.py",
+        "commands.py",
+        "models.py"
+      ],
+      "api": [
+        "def main() -> None",
+        "def run_repl(input_fn: 'callable' = input, output_fn: 'callable' = print) -> None"
+      ]
+    }
+  ],
+  "launcher": "main.py",
+  "setup": [],
+  "smoke": [
+    {
+      "args": "",
+      "stdin": "init \"Alice\"\ncommit \"Initial commit\"\nlog\nexit\n",
+      "expect": "ok",
+      "covers": [
+        "INIT",
+        "COMMIT",
+        "LOG"
+      ],
+      "contains": "000001",
+      "why": "첫 커밋 hash 는 1을 6자리 16진수로 채운 000001. 초기화·커밋·로그가 함께 돌아가는지 확인."
+    },
+    {
+      "args": "",
+      "stdin": "init \"Alice\"\ncommit \"Initial commit\"\ncommit \"Add payment feature\"\nlog\nexit\n",
+      "expect": "ok",
+      "covers": [
+        "COMMIT",
+        "LOG",
+        "timestamp"
+      ],
+      "contains": "2024-01-15 09:01:00",
+      "why": "둘째 커밋의 timestamp 는 기준 09:00:00 에 60초 더한 09:01:00. 타임스탬프 규칙과 두 번째 커밋 존재를 확인."
+    },
+    {
+      "args": "",
+      "stdin": "init \"Alice\"\ncommit \"Initial commit\"\nbranch feature\nswitch feature\ncommit \"Add login feature\"\nswitch main\ncommit \"Add payment feature\"\npath 000001 000003\nexit\n",
+      "expect": "ok",
+      "covers": [
+        "BRANCH",
+        "SWITCH",
+        "PATH"
+      ],
+      "contains": "000001 -> 000003",
+      "why": "000001(초기)->000003(payment)은 부모-자식 직접 연결이라 최단경로가 두 hash. 브랜치 생성/전환과 경로탐색을 함께 확인."
+    },
+    {
+      "args": "",
+      "stdin": "init \"Alice\"\ncommit \"Initial commit\"\nbranch feature\nswitch feature\ncommit \"Add login feature\"\nswitch main\ncommit \"Add payment feature\"\npath 000002 000003\nexit\n",
+      "expect": "ok",
+      "covers": [
+        "PATH"
+      ],
+      "contains": "000002 -> 000001 -> 000003",
+      "why": "000002(login, 부모 000001)와 000003(payment, 부모 000001)은 공통부모 000001 경유가 최단. 무방향 BFS 최단경로 확인."
+    },
+    {
+      "args": "",
+      "stdin": "init \"Alice\"\ncommit \"Initial commit\"\nbranch feature\nswitch feature\ncommit \"Add login feature\"\nancestors 000002\nexit\n",
+      "expect": "ok",
+      "covers": [
+        "ANCESTORS"
+      ],
+      "contains": "000001",
+      "why": "000002(login)의 조상은 부모인 000001 초기커밋. 조상 탐색이 부모를 포함하는지 확인."
+    },
+    {
+      "args": "",
+      "stdin": "init \"Alice\"\ncommit \"Add login feature\"\ncommit \"Fix payment bug\"\nsearch \"login\"\nexit\n",
+      "expect": "ok",
+      "covers": [
+        "SEARCH",
+        "역색인"
+      ],
+      "contains": "000001",
+      "why": "login 키워드는 첫 커밋(000001)에만 있으므로 검색 결과에 000001 이 나와야 하고 000002 는 없어야 한다. 역색인 조회 확인."
+    },
+    {
+      "args": "",
+      "stdin": "init \"Alice\"\ncommit \"zeta commit\"\ncommit \"alpha commit\"\ncommit \"middle commit\"\nlog --sort-by=date\nexit\n",
+      "expect": "ok",
+      "covers": [
+        "LOG_SORT",
+        "정렬"
+      ],
+      "contains": "2024-01-15 09:00:00",
+      "why": "date 정렬 시 가장 이른 09:00:00(첫 커밋)이 결과에 존재. 병합정렬로 timestamp 정렬 확인."
+    },
+    {
+      "args": "",
+      "stdin": "commit \"no repo\"\nexit\n",
+      "expect": "ok",
+      "covers": [
+        "COMMIT",
+        "ERROR"
+      ],
+      "contains": "Invalid args",
+      "why": "init 없이 commit 하면 저장소 미초기화로 Invalid args 계열 에러 출력. REPL 은 종료코드 0 이므로 contains 로 에러 확인."
+    },
+    {
+      "args": "",
+      "stdin": "init \"Alice\"\ncommit \"Initial commit\"\nswitch nope\nexit\n",
+      "expect": "ok",
+      "covers": [
+        "SWITCH",
+        "ERROR"
+      ],
+      "contains": "Unknown branch: nope",
+      "why": "존재하지 않는 브랜치 전환 시 고정 형식 'Unknown branch: nope' 출력 확인."
+    },
+    {
+      "args": "",
+      "stdin": "init \"Alice\"\ncommit \"Initial commit\"\nancestors ffffff\nexit\n",
+      "expect": "ok",
+      "covers": [
+        "ANCESTORS",
+        "ERROR"
+      ],
+      "contains": "Unknown commit: ffffff",
+      "why": "존재하지 않는 커밋 hash 로 조상 조회 시 'Unknown commit: ffffff' 고정 에러 확인."
+    }
+  ],
+  "fixtures": [],
+  "docs": [
+    {
+      "path": "README.md",
+      "sections": [
+        "실행 방법",
+        "명령어 목록",
+        "커밋 그래프 구조 설명",
+        "정렬 알고리즘 설명",
+        "역색인 설명"
+      ]
+    }
+  ]
+}

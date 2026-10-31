@@ -1,0 +1,110 @@
+[통과] py_compile
+
+
+[통과] 금지 규칙 2개: \bsorted\(, \.sort\(
+
+[통과] python main.py stdin='init "Alice"\ncommit "Initial commit"\nlog\nexit\n'
+mini-git> Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> [main 000001] Initial commit
+mini-git> commit 000001 (Alice, 2024-01-15 09:00:00) [main]
+Initial commit
+mini-git>
+
+[통과] python main.py stdin='init "Alice"\ncommit "Initial commit"\ncommit "Add payment 
+mini-git> Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> [main 000001] Initial commit
+mini-git> [main 000002] Add payment feature
+mini-git> commit 000001 (Alice, 2024-01-15 09:00:00)
+Initial commit
+commit 000002 (Alice, 2024-01-15 09:01:00) [main]
+Add payment feature
+mini-git>
+
+[통과] python main.py stdin='init "Alice"\ncommit "Initial commit"\nbranch feature\nswit
+mini-git> Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> [main 000001] Initial commit
+mini-git> Created branch: feature
+mini-git> Switched to branch: feature
+mini-git> [feature 000002] Add login feature
+mini-git> Switched to branch: main
+mini-git> [main 000003] Add payment feature
+mini-git> Path: 000001 -> 000003
+mini-git>
+
+[통과] python main.py stdin='init "Alice"\ncommit "Initial commit"\nbranch feature\nswit
+mini-git> Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> [main 000001] Initial commit
+mini-git> Created branch: feature
+mini-git> Switched to branch: feature
+mini-git> [feature 000002] Add login feature
+mini-git> Switched to branch: main
+mini-git> [main 000003] Add payment feature
+mini-git> Path: 000002 -> 000001 -> 000003
+mini-git>
+
+[통과] python main.py stdin='init "Alice"\ncommit "Initial commit"\nbranch feature\nswit
+mini-git> Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> [main 000001] Initial commit
+mini-git> Created branch: feature
+mini-git> Switched to branch: feature
+mini-git> [feature 000002] Add login feature
+mini-git> commit 000001 (Alice, 2024-01-15 09:00:00) [main]
+Initial commit
+mini-git>
+
+[통과] python main.py stdin='init "Alice"\ncommit "Add login feature"\ncommit "Fix payme
+mini-git> Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> [main 000001] Add login feature
+mini-git> [main 000002] Fix payment bug
+mini-git> Found 1 commit:
+
+commit 000001 (Alice, 2024-01-15 09:00:00)
+Add login feature
+mini-git>
+
+[통과] python main.py stdin='init "Alice"\ncommit "zeta commit"\ncommit "alpha commit"\n
+mini-git> Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> [main 000001] zeta commit
+mini-git> [main 000002] alpha commit
+mini-git> [main 000003] middle commit
+mini-git> commit 000001 (Alice, 2024-01-15 09:00:00)
+zeta commit
+commit 000002 (Alice, 2024-01-15 09:01:00)
+alpha commit
+commit 000003 (Alice, 2024-01-15 09:02:00) [main]
+middle commit
+mini-git>
+
+[통과] python main.py stdin='commit "no repo"\nexit\n'
+mini-git> Invalid args
+mini-git>
+
+[통과] python main.py stdin='init "Alice"\ncommit "Initial commit"\nswitch nope\nexit\n'
+mini-git> Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> [main 000001] Initial commit
+mini-git> Unknown branch: nope
+mini-git>
+
+[통과] python main.py stdin='init "Alice"\ncommit "Initial commit"\nancestors ffffff\nex
+mini-git> Initialized repository.
+Current branch: main
+Current user: Alice
+mini-git> [main 000001] Initial commit
+mini-git> Unknown commit: ffffff
+mini-git>
