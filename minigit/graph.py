@@ -83,8 +83,9 @@ def shortest_path(commits: dict[str, Commit], src: str, dst: str) -> list[str] |
                 _insert_sorted_hash(adjacency[commit_hash], parent_hash)
                 _insert_sorted_hash(adjacency[parent_hash], commit_hash)
 
-    distances: dict[str, int] = {src: 0}
-    queue: deque[str] = deque([src])
+    # dst 에서 BFS 를 돌려 각 커밋의 dst 까지 거리를 구한다.
+    distances: dict[str, int] = {dst: 0}
+    queue: deque[str] = deque([dst])
 
     while queue:
         current_hash: str = queue.popleft()
@@ -95,38 +96,22 @@ def shortest_path(commits: dict[str, Commit], src: str, dst: str) -> list[str] |
                 distances[neighbor_hash] = current_distance + 1
                 queue.append(neighbor_hash)
 
-    if dst not in distances:
+    if src not in distances:
         return None
 
-    memo: dict[str, list[str] | None] = {}
-
-    def build_path(current_hash: str) -> list[str] | None:
-        if current_hash == dst:
-            return [dst]
-        if current_hash in memo:
-            return memo[current_hash]
-
-        best_path: list[str] | None = None
-        next_distance: int = distances[current_hash] + 1
-
+    # src 에서 dst 쪽으로 한 칸씩 내려간다. 거리가 1 줄어드는 이웃 중 해시가 가장 작은 것을 고르면
+    # 해시 길이가 같으므로 'a->b->c' 문자열이 사전순으로 가장 작은 최단 경로가 된다.
+    # 반복문이라 경로가 길어도(커밋 수천 개) 재귀 깊이 제한에 걸리지 않는다.
+    path: list[str] = [src]
+    current_hash = src
+    while current_hash != dst:
+        next_distance: int = distances[current_hash] - 1
         for neighbor_hash in adjacency[current_hash]:
             if distances.get(neighbor_hash) == next_distance:
-                suffix: list[str] | None = build_path(neighbor_hash)
-                if suffix is None:
-                    continue
-                candidate: list[str] = [current_hash] + suffix
-                if best_path is None:
-                    best_path = candidate
-                else:
-                    candidate_str: str = "->".join(candidate)
-                    best_str: str = "->".join(best_path)
-                    if candidate_str < best_str:
-                        best_path = candidate
-
-        memo[current_hash] = best_path
-        return best_path
-
-    return build_path(src)
+                current_hash = neighbor_hash
+                break
+        path.append(current_hash)
+    return path
 
 
 def ancestors(commits: dict[str, Commit], start: str) -> list[str]:
