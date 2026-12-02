@@ -25,7 +25,7 @@
 
 ## 설계 결정
 
-- 커밋 hash 는 1부터 증가하는 정수를 6자리 16진수 0채움 소문자 문자열로 만든다(예: 000001, 00000a). 세션 카운터로 유일성 보장.
+- 커밋 hash 는 Git 과 같은 방식으로 만든다. tree/parent/author/committer/메시지에 'commit <길이>\0' 헤더를 붙여 SHA-1 을 계산한 40자리 16진수 소문자다. 부모 해시와 타임스탬프가 내용에 들어가 세션 내에서 유일하다. git hash-object 결과와 일치함을 확인했다.
 - timestamp 는 커밋 생성 순서대로 기준시각 2024-01-15 09:00:00 에서 커밋마다 60초씩 더한 값을 'YYYY-MM-DD HH:MM:SS' 형식 문자열로 고정한다(첫 커밋 09:00:00, 둘째 09:01:00).
 - 명령어 키워드(INIT/BRANCH 등)는 대소문자 무시하여 upper() 비교. 인자 파싱은 따옴표(") 안 공백 유지.
 - LOG 위상 정렬 출력은 hash 오름차순으로 in-degree 0 후보 중 가장 작은 것을 먼저 선택하는 Kahn 알고리즘으로 결정적으로 출력한다.
@@ -47,8 +47,8 @@
 mini-git> Initialized repository.
 Current branch: main
 Current user: Alice
-mini-git> [main 000001] Initial commit
-mini-git> commit 000001 (Alice, 2024-01-15 09:00:00) [main]
+mini-git> [main 60c5cbb] Initial commit
+mini-git> commit 60c5cbb4d52f811a9e4bd8620b75844028012ad2 (Alice, 2024-01-15 09:00:00) [main]
 Initial commit
 mini-git>
 
@@ -56,11 +56,11 @@ mini-git>
 mini-git> Initialized repository.
 Current branch: main
 Current user: Alice
-mini-git> [main 000001] Initial commit
-mini-git> [main 000002] Add payment feature
-mini-git> commit 000001 (Alice, 2024-01-15 09:00:00)
+mini-git> [main 60c5cbb] Initial commit
+mini-git> [main 09fe3eb] Add payment feature
+mini-git> commit 60c5cbb4d52f811a9e4bd8620b75844028012ad2 (Alice, 2024-01-15 09:00:00)
 Initial commit
-commit 000002 (Alice, 2024-01-15 09:01:00) [main]
+commit 09fe3eb7b9e5a54c65177f4345225a37a484e28b (Alice, 2024-01-15 09:01:00) [main]
 Add payment feature
 mini-git>
 
@@ -68,37 +68,37 @@ mini-git>
 mini-git> Initialized repository.
 Current branch: main
 Current user: Alice
-mini-git> [main 000001] Initial commit
+mini-git> [main 60c5cbb] Initial commit
 mini-git> Created branch: feature
 mini-git> Switched to branch: feature
-mini-git> [feature 000002] Add login feature
+mini-git> [feature 7e1a49d] Add login feature
 mini-git> Switched to branch: main
-mini-git> [main 000003] Add payment feature
-mini-git> Path: 000001 -> 000003
+mini-git> [main 7e6ceaf] Add payment feature
+mini-git> Path: 60c5cbb4d52f811a9e4bd8620b75844028012ad2 -> 7e6ceaf665f4e3781b7b8274db9680a4603bfb46
 mini-git>
 
 [통과] python main.py stdin='init "Alice"\ncommit "Initial commit"\nbranch feature\nswit
 mini-git> Initialized repository.
 Current branch: main
 Current user: Alice
-mini-git> [main 000001] Initial commit
+mini-git> [main 60c5cbb] Initial commit
 mini-git> Created branch: feature
 mini-git> Switched to branch: feature
-mini-git> [feature 000002] Add login feature
+mini-git> [feature 7e1a49d] Add login feature
 mini-git> Switched to branch: main
-mini-git> [main 000003] Add payment feature
-mini-git> Path: 000002 -> 000001 -> 000003
+mini-git> [main 7e6ceaf] Add payment feature
+mini-git> Path: 7e1a49d04a4468e07531f4b4d8186be9e9fe8570 -> 60c5cbb4d52f811a9e4bd8620b75844028012ad2 -> 7e6ceaf665f4e3781b7b8274db9680a4603bfb46
 mini-git>
 
 [통과] python main.py stdin='init "Alice"\ncommit "Initial commit"\nbranch feature\nswit
 mini-git> Initialized repository.
 Current branch: main
 Current user: Alice
-mini-git> [main 000001] Initial commit
+mini-git> [main 60c5cbb] Initial commit
 mini-git> Created branch: feature
 mini-git> Switched to branch: feature
-mini-git> [feature 000002] Add login feature
-mini-git> commit 000001 (Alice, 2024-01-15 09:00:00) [main]
+mini-git> [feature 7e1a49d] Add login feature
+mini-git> commit 60c5cbb4d52f811a9e4bd8620b75844028012ad2 (Alice, 2024-01-15 09:00:00) [main]
 Initial commit
 mini-git>
 
@@ -106,11 +106,11 @@ mini-git>
 mini-git> Initialized repository.
 Current branch: main
 Current user: Alice
-mini-git> [main 000001] Add login feature
-mini-git> [main 000002] Fix payment bug
+mini-git> [main bf1f379] Add login feature
+mini-git> [main face537] Fix payment bug
 mini-git> Found 1 commit:
 
-commit 000001 (Alice, 2024-01-15 09:00:00)
+commit bf1f3796ded7062b2ed2b4855dd5d4511673d525 (Alice, 2024-01-15 09:00:00)
 Add login feature
 mini-git>
 
@@ -118,14 +118,14 @@ mini-git>
 mini-git> Initialized repository.
 Current branch: main
 Current user: Alice
-mini-git> [main 000001] zeta commit
-mini-git> [main 000002] alpha commit
-mini-git> [main 000003] middle commit
-mini-git> commit 000001 (Alice, 2024-01-15 09:00:00)
+mini-git> [main e538098] zeta commit
+mini-git> [main ada1486] alpha commit
+mini-git> [main 87bcc83] middle commit
+mini-git> commit e53809803b2ecce3dbfa1b5d4fc1e10bd1a3b5e9 (Alice, 2024-01-15 09:00:00)
 zeta commit
-commit 000002 (Alice, 2024-01-15 09:01:00)
+commit ada1486d3396afbf91678d90d545d1258153ca5a (Alice, 2024-01-15 09:01:00)
 alpha commit
-commit 000003 (Alice, 2024-01-15 09:02:00) [main]
+commit 87bcc8366c4dfdd77cd07ad1bbeb8046985c3b3e (Alice, 2024-01-15 09:02:00) [main]
 middle commit
 mini-git>
 
@@ -137,7 +137,7 @@ mini-git>
 mini-git> Initialized repository.
 Current branch: main
 Current user: Alice
-mini-git> [main 000001] Initial commit
+mini-git> [main 60c5cbb] Initial commit
 mini-git> Unknown branch: nope
 mini-git>
 
@@ -145,7 +145,7 @@ mini-git>
 mini-git> Initialized repository.
 Current branch: main
 Current user: Alice
-mini-git> [main 000001] Initial commit
+mini-git> [main 60c5cbb] Initial commit
 mini-git> Unknown commit: ffffff
 mini-git>
 ```
@@ -164,7 +164,7 @@ mini-git>
 | 각 커밋 0개 이상 부모 | 충족 | repo.py `commit`에서 head 있으면 parents 추가, `merge`에서 부모 2개 |
 | DAG 구조 | 충족 | repo.py commit/merge는 기존 커밋만 부모로 사용, 순환 불가 |
 | 해시맵 기반 조회 | 충족 | repo.py `self.commits: dict[str, Commit]` |
-| 커밋 hash 세션 내 유일 | 충족 | repo.py `_next_hash` 카운터 증가, `format(counter, "06x")` |
+| 커밋 hash 세션 내 유일 | 충족 | repo.py `_compute_hash` (SHA-1, Git 커밋 객체 형식), 부모 해시·타임스탬프가 내용에 포함 |
 | 역색인: 순회 없이 후보 조회 | 충족 | index.py `by_keyword`/`by_author` dict 조회 |
 | 키워드 추출 (split+lower) | 충족 | index.py `tokenize` `message.split()` + `part.lower()` |
 | 2종 인덱스 (keyword/author) | 충족 | index.py `_keyword_index`, `_author_index` |
@@ -177,7 +177,7 @@ mini-git>
 | LOG: 부모가 자식보다 먼저 출력 | 충족 | graph.py `topo_order` Kahn 알고리즘, 실행 로그 확인 |
 | LOG --sort-by=date | 충족 | repo.py `log` date분기, sorting.py `sort_commits_by_date` |
 | LOG --sort-by=author | 충족 | 실행 `log --sort-by=author` 출력 확인 |
-| PATH: 무방향 최단 경로 | 충족 | graph.py `shortest_path` BFS, 실행 `Path: 000002 -> 000001 -> 000003` |
+| PATH: 무방향 최단 경로 | 충족 | graph.py `shortest_path` BFS, 실행 `Path: 7e1a49d… -> 60c5cbb… -> 7e6ceaf…` (전체 40자리 해시) |
 | PATH: 경로 없으면 No path | 충족 | commands.py `if path is None: return "No path"` |
 | PATH: 사전순 최소 경로 선택 | 충족 | graph.py `build_path` candidate_str < best_str 비교 |
 | ANCESTORS: 모든 조상 출력 | 충족 | graph.py `ancestors` 스택 탐색, repo.py 검증 |

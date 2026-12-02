@@ -43,8 +43,8 @@
 `mini-git> Initialized repository.`
 `Current branch: main`
 `Current user: Alice`
-`mini-git> [main 000001] Initial commit`
-`mini-git> commit 000001 (Alice, 2024-01-15 09:00:00) [main]`
+`mini-git> [main 60c5cbb] Initial commit`
+`mini-git> commit 60c5cbb4d52f811a9e4bd8620b75844028012ad2 (Alice, 2024-01-15 09:00:00) [main]`
 `Initial commit`
 
 ### 날짜 정렬 로그
@@ -59,11 +59,11 @@
 `mini-git> Initialized repository.`
 `Current branch: main`
 `Current user: Alice`
-`mini-git> [main 000001] Initial commit`
-`mini-git> [main 000002] Add payment feature`
-`mini-git> commit 000001 (Alice, 2024-01-15 09:00:00)`
+`mini-git> [main 60c5cbb] Initial commit`
+`mini-git> [main 09fe3eb] Add payment feature`
+`mini-git> commit 60c5cbb4d52f811a9e4bd8620b75844028012ad2 (Alice, 2024-01-15 09:00:00)`
 `Initial commit`
-`commit 000002 (Alice, 2024-01-15 09:01:00) [main]`
+`commit 09fe3eb7b9e5a54c65177f4345225a37a484e28b (Alice, 2024-01-15 09:01:00) [main]`
 `Add payment feature`
 
 ### 브랜치 전환과 경로 탐색
@@ -76,19 +76,19 @@
 `commit "Add login feature"`
 `switch main`
 `commit "Add payment feature"`
-`path 000001 000003`
+`path 60c5cbb 7e6ceaf`
 
 출력:
 `mini-git> Initialized repository.`
 `Current branch: main`
 `Current user: Alice`
-`mini-git> [main 000001] Initial commit`
+`mini-git> [main 60c5cbb] Initial commit`
 `mini-git> Created branch: feature`
 `mini-git> Switched to branch: feature`
-`mini-git> [feature 000002] Add login feature`
+`mini-git> [feature 7e1a49d] Add login feature`
 `mini-git> Switched to branch: main`
-`mini-git> [main 000003] Add payment feature`
-`mini-git> Path: 000001 -> 000003`
+`mini-git> [main 7e6ceaf] Add payment feature`
+`mini-git> Path: 60c5cbb4d52f811a9e4bd8620b75844028012ad2 -> 7e6ceaf665f4e3781b7b8274db9680a4603bfb46`
 
 ### 분기된 커밋 사이 경로 탐색
 
@@ -100,19 +100,19 @@
 `commit "Add login feature"`
 `switch main`
 `commit "Add payment feature"`
-`path 000002 000003`
+`path 7e1a49d 7e6ceaf`
 
 출력:
 `mini-git> Initialized repository.`
 `Current branch: main`
 `Current user: Alice`
-`mini-git> [main 000001] Initial commit`
+`mini-git> [main 60c5cbb] Initial commit`
 `mini-git> Created branch: feature`
 `mini-git> Switched to branch: feature`
-`mini-git> [feature 000002] Add login feature`
+`mini-git> [feature 7e1a49d] Add login feature`
 `mini-git> Switched to branch: main`
-`mini-git> [main 000003] Add payment feature`
-`mini-git> Path: 000002 -> 000001 -> 000003`
+`mini-git> [main 7e6ceaf] Add payment feature`
+`mini-git> Path: 7e1a49d04a4468e07531f4b4d8186be9e9fe8570 -> 60c5cbb4d52f811a9e4bd8620b75844028012ad2 -> 7e6ceaf665f4e3781b7b8274db9680a4603bfb46`
 
 ### 조상 조회
 
@@ -122,17 +122,17 @@
 `branch feature`
 `switch feature`
 `commit "Add login feature"`
-`ancestors 000002`
+`ancestors 7e1a49d`
 
 출력:
 `mini-git> Initialized repository.`
 `Current branch: main`
 `Current user: Alice`
-`mini-git> [main 000001] Initial commit`
+`mini-git> [main 60c5cbb] Initial commit`
 `mini-git> Created branch: feature`
 `mini-git> Switched to branch: feature`
-`mini-git> [feature 000002] Add login feature`
-`mini-git> commit 000001 (Alice, 2024-01-15 09:00:00) [main]`
+`mini-git> [feature 7e1a49d] Add login feature`
+`mini-git> commit 60c5cbb4d52f811a9e4bd8620b75844028012ad2 (Alice, 2024-01-15 09:00:00) [main]`
 `Initial commit`
 
 ### 키워드 검색
@@ -147,11 +147,11 @@
 `mini-git> Initialized repository.`
 `Current branch: main`
 `Current user: Alice`
-`mini-git> [main 000001] Add login feature`
-`mini-git> [main 000002] Fix payment bug`
+`mini-git> [main bf1f379] Add login feature`
+`mini-git> [main face537] Fix payment bug`
 `mini-git> Found 1 commit:`
 
-`commit 000001 (Alice, 2024-01-15 09:00:00)`
+`commit bf1f3796ded7062b2ed2b4855dd5d4511673d525 (Alice, 2024-01-15 09:00:00)`
 `Add login feature`
 
 ### 작성자 정렬 로그
@@ -167,14 +167,14 @@
 `mini-git> Initialized repository.`
 `Current branch: main`
 `Current user: Alice`
-`mini-git> [main 000001] zeta commit`
-`mini-git> [main 000002] alpha commit`
-`mini-git> [main 000003] middle commit`
-`mini-git> commit 000001 (Alice, 2024-01-15 09:00:00)`
+`mini-git> [main e538098] zeta commit`
+`mini-git> [main ada1486] alpha commit`
+`mini-git> [main 87bcc83] middle commit`
+`mini-git> commit e53809803b2ecce3dbfa1b5d4fc1e10bd1a3b5e9 (Alice, 2024-01-15 09:00:00)`
 `zeta commit`
-`commit 000002 (Alice, 2024-01-15 09:01:00)`
+`commit ada1486d3396afbf91678d90d545d1258153ca5a (Alice, 2024-01-15 09:01:00)`
 `alpha commit`
-`commit 000003 (Alice, 2024-01-15 09:02:00) [main]`
+`commit 87bcc8366c4dfdd77cd07ad1bbeb8046985c3b3e (Alice, 2024-01-15 09:02:00) [main]`
 `middle commit`
 
 ### 오류 출력
@@ -194,7 +194,7 @@
 `mini-git> Initialized repository.`
 `Current branch: main`
 `Current user: Alice`
-`mini-git> [main 000001] Initial commit`
+`mini-git> [main 60c5cbb] Initial commit`
 `mini-git> Unknown branch: nope`
 
 입력:
@@ -206,7 +206,7 @@
 `mini-git> Initialized repository.`
 `Current branch: main`
 `Current user: Alice`
-`mini-git> [main 000001] Initial commit`
+`mini-git> [main 60c5cbb] Initial commit`
 `mini-git> Unknown commit: ffffff`
 
 ## 모듈 구조와 각 모듈의 책임
@@ -308,12 +308,14 @@
 - `current_branch: str | None` — 현재 브랜치 이름
 
 ### 해시와 타임스탬프
-- 커밋 해시는 1부터 증가하는 값을 6자리 16진수 소문자로 만든다.
-- 예: `000001`, `00000a`
-- 세션 내 카운터로 유일성이 보장된다.
-- 카운터 방식은 같은 명령을 넣으면 항상 같은 해시가 나와 테스트와 출력 비교가 재현된다. 대신 한 프로세스 안에서만 유일하다. 여러 저장소나 프로세스가 각자 카운터를 올리는 분산 환경에서는 같은 해시가 겹칠 수 있고, 그런 환경에서는 내용을 해시하거나 무작위 ID 를 써야 한다. 해시가 겹칠 가능성은 카운터가 증가만 하므로 이 구현에서는 없고, 재시도 정책도 필요 없다.
-- 6자리 16진수는 16,777,215개까지 표현한다. 그 이상은 자릿수가 늘어 문자열 정렬 순서가 어긋나므로 이 규모에서는 형식을 바꿔야 한다.
-- 해시 문자열이 고정 폭이라 문자열 비교가 곧 생성 순서 비교다. `LOG` 와 `SEARCH` 의 정렬이 이 성질에 기대고 있다.
+- 커밋 해시는 실제 Git 과 같은 방식으로 만든다. 커밋 내용(tree, parent, author, committer, 메시지)에 `commit <길이>\0` 헤더를 붙여 SHA-1 을 계산한 40자리 16진수 소문자다.
+- 예: `60c5cbb4d52f811a9e4bd8620b75844028012ad2`. 같은 내용을 `git hash-object -t commit --literally --stdin` 에 넣으면 같은 값이 나온다.
+- `[main 60c5cbb]` 처럼 커밋·병합 직후 한 줄 출력은 앞 7자리만 보여 준다. `LOG`/`SEARCH`/`ANCESTORS` 는 전체 40자리를 출력한다.
+- `PATH`/`ANCESTORS` 인자는 전체 해시 또는 4자리 이상의 유일한 접두어를 받는다. 접두어가 없거나 둘 이상과 겹치면 `Unknown commit: <입력값>` 이다.
+- 파일을 저장하지 않으므로 모든 커밋의 tree 는 Git 의 빈 트리 해시(`4b825dc642cb6eb9a060e54bf8d69288fbee4904`)다.
+- 해시가 커밋 내용에서 나오므로 같은 명령을 넣으면 항상 같은 해시가 나와 테스트와 출력 비교가 재현된다. 부모 해시와 타임스탬프가 내용에 들어가므로 이력이 다르면 해시도 다르다.
+- 세션 내 유일성: 타임스탬프가 커밋마다 60초씩 늘고 부모 해시가 내용에 들어가 두 커밋의 입력이 같을 수 없다. SHA-1 충돌 확률은 이 규모에서 무시할 수 있다.
+- 해시가 40자리로 고정 폭이라 문자열 비교가 곧 사전순 비교다. `LOG` 의 위상 정렬 후보 선택, `SEARCH` 결과 정렬, `PATH` 의 사전순 최소 경로가 이 성질에 기대고 있다. 해시는 내용에서 나오므로 정렬 순서가 생성 순서와 같지는 않지만 항상 같은 입력에서 같은 순서가 나온다.
 - 타임스탬프는 `2024-01-15 09:00:00`부터 시작하고 커밋마다 60초씩 증가한다.
 - 형식은 `YYYY-MM-DD HH:MM:SS` 문자열이다.
 
@@ -404,7 +406,7 @@ BFS 를 쓴 이유는 간선에 가중치가 없는 그래프에서 최단 경�
 
 | 병목 | 원인(코드 위치) | 영향 | 개선 아이디어 |
 |---|---|---|---|
-| `ANCESTORS` 결과 정렬 | `graph.ancestors` 가 방문한 해시를 `_insert_sorted_hash` 로 하나씩 정렬 삽입(O(n²)) | 위 표에서 가장 먼저 느려짐 | 집합을 모은 뒤 `merge_sort` 로 한 번에 정렬(O(n log n)). 해시가 고정 폭이므로 생성 순서 정렬로도 충분 |
+| `ANCESTORS` 결과 정렬 | `graph.ancestors` 가 방문한 해시를 `_insert_sorted_hash` 로 하나씩 정렬 삽입(O(n²)) | 위 표에서 가장 먼저 느려짐 | 집합을 모은 뒤 `merge_sort` 로 한 번에 정렬(O(n log n)). 해시가 고정 폭이므로 문자열 정렬로 충분 |
 | `LOG` 위상 정렬 | `zero_in_degree` 를 정렬 리스트로 두고 `pop(0)`·삽입 | 분기가 많은 이력에서 최악 O(V²) | 우선순위 큐(힙)로 교체해 O(V log V). 힙을 직접 구현하거나 허용되는 모듈 사용 |
 | `PATH` 인접 목록 | 호출할 때마다 전체 커밋으로 인접 목록을 새로 만들고 정렬 삽입 | 호출 한 번이 O(V+E)~O(V²) | 커밋 생성 시 자식 목록을 함께 갱신해 캐시 |
 | 키워드 인덱스 메모리 | 키워드마다 해시 목록을 전부 보관 | 토큰이 많은 메시지·흔한 단어에서 인덱스가 커짐 | 흔한 단어(불용어) 제외, 해시를 정수로 저장해 목록 압축 |
@@ -425,7 +427,7 @@ BFS 를 쓴 이유는 간선에 가중치가 없는 그래프에서 최단 경�
 브랜치가 해당 커밋을 가리키고 있으면 헤더 끝에 `[branch]`가 붙는다.
 
 예:
-`commit 000001 (Alice, 2024-01-15 09:00:00) [main]`
+`commit 60c5cbb4d52f811a9e4bd8620b75844028012ad2 (Alice, 2024-01-15 09:00:00) [main]`
 `Initial commit`
 
 ## 패키지 구성

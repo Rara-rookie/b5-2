@@ -76,11 +76,13 @@ CLI 기반으로 커밋 이력, 브랜치, 검색, 그래프 탐색을 다루는
 
 이 구현에서:
 - `Repository.commits`가 `dict[str, Commit]`이다.
-- 커밋 hash는 세션 카운터로 1부터 증가하는 값을 6자리 16진수 문자열로 만든다.
-- 예: `000001`, `00000a`
+- 커밋 hash는 Git 과 같은 방식으로 만든다. 커밋 내용(tree, parent, author, committer, 메시지)에 `commit <길이>\0` 헤더를 붙여 SHA-1 을 계산한 40자리 16진수다.
+- 예: `60c5cbb4d52f811a9e4bd8620b75844028012ad2`. `git hash-object -t commit --literally --stdin` 으로 같은 내용을 해시하면 같은 값이 나온다.
+- 내용에 부모 해시와 타임스탬프(커밋마다 60초 증가)가 들어가므로 세션 안에서 두 커밋의 입력이 같을 수 없어 해시가 유일하다. 파일을 저장하지 않으므로 tree 는 Git 의 빈 트리 해시를 쓴다.
+- 커밋·병합 직후 한 줄 출력은 앞 7자리만 보이고, `PATH`/`ANCESTORS` 인자는 전체 해시나 4자리 이상 유일한 접두어를 받는다.
 
 근거 파일:
-- `minigit/repo.py: self.commits, _next_hash`
+- `minigit/repo.py: self.commits, _compute_hash, resolve`
 
 ### 3. 부모가 먼저 출력되는 로그의 이유
 일반적인 최신순 로그가 아니라 학습 목적상 부모가 항상 자식보다 먼저 나오게 하면 DAG의 구조가 눈에 보인다. 이 성질은 위상 정렬이 보장한다.
@@ -211,8 +213,8 @@ CLI 기반으로 커밋 이력, 브랜치, 검색, 그래프 탐색을 다루는
 - `mini-git> Initialized repository.`
 - `Current branch: main`
 - `Current user: Alice`
-- `mini-git> [main 000001] Initial commit`
-- `mini-git> commit 000001 (Alice, 2024-01-15 09:00:00) [main]`
+- `mini-git> [main 60c5cbb] Initial commit`
+- `mini-git> commit 60c5cbb4d52f811a9e4bd8620b75844028012ad2 (Alice, 2024-01-15 09:00:00) [main]`
 - `Initial commit`
 
 근거 파일:
@@ -230,11 +232,11 @@ CLI 기반으로 커밋 이력, 브랜치, 검색, 그래프 탐색을 다루는
 - `mini-git> Initialized repository.`
 - `Current branch: main`
 - `Current user: Alice`
-- `mini-git> [main 000001] Initial commit`
-- `mini-git> [main 000002] Add payment feature`
-- `mini-git> commit 000001 (Alice, 2024-01-15 09:00:00)`
+- `mini-git> [main 60c5cbb] Initial commit`
+- `mini-git> [main 09fe3eb] Add payment feature`
+- `mini-git> commit 60c5cbb4d52f811a9e4bd8620b75844028012ad2 (Alice, 2024-01-15 09:00:00)`
 - `Initial commit`
-- `commit 000002 (Alice, 2024-01-15 09:01:00) [main]`
+- `commit 09fe3eb7b9e5a54c65177f4345225a37a484e28b (Alice, 2024-01-15 09:01:00) [main]`
 - `Add payment feature`
 
 근거 파일:
@@ -250,16 +252,16 @@ CLI 기반으로 커밋 이력, 브랜치, 검색, 그래프 탐색을 다루는
 - `commit "Add login feature"`
 - `switch main`
 - `commit "Add payment feature"`
-- `path 000001 000003`
+- `path 60c5cbb 7e6ceaf`
 
 출력:
-- `mini-git> Path: 000001 -> 000003`
+- `mini-git> Path: 60c5cbb4d52f811a9e4bd8620b75844028012ad2 -> 7e6ceaf665f4e3781b7b8274db9680a4603bfb46`
 
 입력:
-- 같은 이력에서 `path 000002 000003`
+- 같은 이력에서 `path 7e1a49d 7e6ceaf`
 
 출력:
-- `mini-git> Path: 000002 -> 000001 -> 000003`
+- `mini-git> Path: 7e1a49d04a4468e07531f4b4d8186be9e9fe8570 -> 60c5cbb4d52f811a9e4bd8620b75844028012ad2 -> 7e6ceaf665f4e3781b7b8274db9680a4603bfb46`
 
 근거 파일:
 - `minigit/graph.py: shortest_path`
@@ -272,10 +274,10 @@ CLI 기반으로 커밋 이력, 브랜치, 검색, 그래프 탐색을 다루는
 - `branch feature`
 - `switch feature`
 - `commit "Add login feature"`
-- `ancestors 000002`
+- `ancestors 7e1a49d`
 
 출력:
-- `mini-git> commit 000001 (Alice, 2024-01-15 09:00:00) [main]`
+- `mini-git> commit 60c5cbb4d52f811a9e4bd8620b75844028012ad2 (Alice, 2024-01-15 09:00:00) [main]`
 - `Initial commit`
 
 근거 파일:
@@ -292,7 +294,7 @@ CLI 기반으로 커밋 이력, 브랜치, 검색, 그래프 탐색을 다루는
 출력:
 - `mini-git> Found 1 commit:`
 - ``
-- `commit 000001 (Alice, 2024-01-15 09:00:00)`
+- `commit bf1f3796ded7062b2ed2b4855dd5d4511673d525 (Alice, 2024-01-15 09:00:00)`
 - `Add login feature`
 
 근거 파일:
@@ -308,11 +310,11 @@ CLI 기반으로 커밋 이력, 브랜치, 검색, 그래프 탐색을 다루는
 - `log --sort-by=author`
 
 출력:
-- `mini-git> commit 000001 (Alice, 2024-01-15 09:00:00)`
+- `mini-git> commit e53809803b2ecce3dbfa1b5d4fc1e10bd1a3b5e9 (Alice, 2024-01-15 09:00:00)`
 - `zeta commit`
-- `commit 000002 (Alice, 2024-01-15 09:01:00)`
+- `commit ada1486d3396afbf91678d90d545d1258153ca5a (Alice, 2024-01-15 09:01:00)`
 - `alpha commit`
-- `commit 000003 (Alice, 2024-01-15 09:02:00) [main]`
+- `commit 87bcc8366c4dfdd77cd07ad1bbeb8046985c3b3e (Alice, 2024-01-15 09:02:00) [main]`
 - `middle commit`
 
 근거 파일:

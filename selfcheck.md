@@ -10,7 +10,7 @@
 | 각 커밋 0개 이상 부모 | 충족 | repo.py `commit`에서 head 있으면 parents 추가, `merge`에서 부모 2개 |
 | DAG 구조 | 충족 | repo.py commit/merge는 기존 커밋만 부모로 사용, 순환 불가 |
 | 해시맵 기반 조회 | 충족 | repo.py `self.commits: dict[str, Commit]` |
-| 커밋 hash 세션 내 유일 | 충족 | repo.py `_next_hash` 카운터 증가, `format(counter, "06x")` |
+| 커밋 hash 세션 내 유일 | 충족 | repo.py `_compute_hash` (SHA-1, Git 커밋 객체 형식), 부모 해시·타임스탬프가 내용에 포함 |
 | 역색인: 순회 없이 후보 조회 | 충족 | index.py `by_keyword`/`by_author` dict 조회 |
 | 키워드 추출 (split+lower) | 충족 | index.py `tokenize` `message.split()` + `part.lower()` |
 | 2종 인덱스 (keyword/author) | 충족 | index.py `_keyword_index`, `_author_index` |
@@ -23,7 +23,7 @@
 | LOG: 부모가 자식보다 먼저 출력 | 충족 | graph.py `topo_order` Kahn 알고리즘, 실행 로그 확인 |
 | LOG --sort-by=date | 충족 | repo.py `log` date분기, sorting.py `sort_commits_by_date` |
 | LOG --sort-by=author | 충족 | 실행 `log --sort-by=author` 출력 확인 |
-| PATH: 무방향 최단 경로 | 충족 | graph.py `shortest_path` BFS, 실행 `Path: 000002 -> 000001 -> 000003` |
+| PATH: 무방향 최단 경로 | 충족 | graph.py `shortest_path` BFS, 실행 `Path: 7e1a49d… -> 60c5cbb… -> 7e6ceaf…` (전체 40자리 해시) |
 | PATH: 경로 없으면 No path | 충족 | commands.py `if path is None: return "No path"` |
 | PATH: 사전순 최소 경로 선택 | 충족 | graph.py `build_path` candidate_str < best_str 비교 |
 | ANCESTORS: 모든 조상 출력 | 충족 | graph.py `ancestors` 스택 탐색, repo.py 검증 |

@@ -1,8 +1,15 @@
+import hashlib
+
 from .graph import ancestors as graph_ancestors
 from .graph import shortest_path, topo_order
 from .index import InvertedIndex
 from .models import Commit, InvalidArgs, UnknownBranch, UnknownCommit
 from .sorting import sort_commits_by_author, sort_commits_by_date
+
+
+# git 의 빈 트리 객체 해시. Mini Git 은 파일을 저장하지 않으므로 모든 커밋의 tree 는 이 값이다.
+EMPTY_TREE_HASH: str = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+MIN_PREFIX_LENGTH: int = 4
 
 
 class Repository:
@@ -44,11 +51,11 @@ class Repository:
         if self.current_branch is None or self.author is None:
             raise InvalidArgs()
 
-        commit_hash: str = self._next_hash()
         timestamp: str = self._next_timestamp()
         parents: list[str] = []
         if self.head is not None:
             parents.append(self.head)
+        commit_hash: str = self._compute_hash(message, self.author, timestamp, parents)
 
         new_commit = Commit(
             hash=commit_hash,
@@ -69,7 +76,6 @@ class Repository:
         if name not in self.branches:
             raise UnknownBranch(name)
 
-        commit_hash: str = self._next_hash()
         timestamp: str = self._next_timestamp()
         parents: list[str] = []
 
@@ -80,9 +86,12 @@ class Repository:
         if other_head is not None and other_head not in parents:
             parents.append(other_head)
 
+        merge_message: str = f"Merge branch {name}"
+        commit_hash: str = self._compute_hash(merge_message, self.author, timestamp, parents)
+
         new_commit = Commit(
             hash=commit_hash,
-            message=f"Merge branch {name}",
+            message=merge_message,
             author=self.author,
             timestamp=timestamp,
             parents=parents,
@@ -110,17 +119,14 @@ class Repository:
         raise InvalidArgs()
 
     def path(self, src: str, dst: str) -> list[str] | None:
-        if src not in self.commits:
-            raise UnknownCommit(src)
-        if dst not in self.commits:
-            raise UnknownCommit(dst)
-        return shortest_path(self.commits, src, dst)
+        src_hash: str = self.resolve(src)
+        dst_hash: str = self.resolve(dst)
+        return shortest_path(self.commits, src_hash, dst_hash)
 
     def ancestors(self, hash: str) -> list[Commit]:
-        if hash not in self.commits:
-            raise UnknownCommit(hash)
+        full_hash: str = self.resolve(hash)
         result: list[Commit] = []
-        for commit_hash in graph_ancestors(self.commits, hash):
+        for commit_hash in graph_ancestors(self.commits, full_hash):
             result.append(self.commits[commit_hash])
         return result
 
@@ -148,12 +154,36 @@ class Repository:
                 return branch_name
         return None
 
-    def _next_hash(self) -> str:
-        self._commit_counter += 1
-        return format(self._commit_counter, "06x")
+    def resolve(self, ref: str) -> str:
+        """Return the full hash for a full hash or a unique prefix (git style)."""
+        if ref in self.commits:
+            return ref
+        if len(ref) < MIN_PREFIX_LENGTH:
+            raise UnknownCommit(ref)
+        matches: list[str] = []
+        for commit_hash in self.commits:
+            if commit_hash.startswith(ref):
+                matches.append(commit_hash)
+        if len(matches) != 1:
+            raise UnknownCommit(ref)
+        return matches[0]
+
+    def _compute_hash(
+        self, message: str, author: str, timestamp: str, parents: list[str]
+    ) -> str:
+        """Hash the commit content the way git does: SHA-1 of a typed header plus body."""
+        lines: list[str] = [f"tree {EMPTY_TREE_HASH}"]
+        for parent_hash in parents:
+            lines.append(f"parent {parent_hash}")
+        lines.append(f"author {author} {timestamp}")
+        lines.append(f"committer {author} {timestamp}")
+        body: bytes = ("\n".join(lines) + "\n\n" + message + "\n").encode("utf-8")
+        header: bytes = b"commit " + str(len(body)).encode("ascii") + b"\x00"
+        return hashlib.sha1(header + body).hexdigest()
 
     def _next_timestamp(self) -> str:
-        sequence: int = self._commit_counter - 1
+        sequence: int = self._commit_counter
+        self._commit_counter += 1
         total_seconds: int = sequence * 60
         hour: int = 9 + (total_seconds // 3600)
         minute: int = (total_seconds % 3600) // 60
@@ -166,7 +196,6 @@ class Repository:
             + ":"
             + self._two_digits(second)
         )
-
     def _two_digits(self, value: int) -> str:
         if value < 10:
             return "0" + str(value)

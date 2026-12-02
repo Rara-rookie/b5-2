@@ -1,6 +1,8 @@
 from .models import Commit, InvalidArgs, MiniGitError
 from .repo import Repository
 
+SHORT_HASH_LENGTH: int = 7
+
 
 def tokenize_line(line: str) -> list[str]:
     """Split a command line into tokens while preserving quoted text."""
@@ -71,14 +73,14 @@ def dispatch(repo: Repository, line: str) -> str:
                 raise InvalidArgs()
             commit: Commit = repo.commit(tokens[1])
             branch_name: str = repo.current_branch if repo.current_branch is not None else ""
-            return f"[{branch_name} {commit.hash}] {commit.message}"
+            return f"[{branch_name} {commit.hash[:SHORT_HASH_LENGTH]}] {commit.message}"
 
         if command == "MERGE":
             if len(tokens) != 2:
                 raise InvalidArgs()
             commit = repo.merge(tokens[1])
             branch_name = repo.current_branch if repo.current_branch is not None else ""
-            return f"[{branch_name} {commit.hash}] {commit.message}"
+            return f"[{branch_name} {commit.hash[:SHORT_HASH_LENGTH]}] {commit.message}"
 
         if command == "LOG":
             sort_by: str | None = None
